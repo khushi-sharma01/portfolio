@@ -17,7 +17,7 @@ const items = [
     img: "e-vaidya.png",
     desc: "E-Vaidya is a comprehensive online doctor appointment system, featuring interfaces for administrators, users, and doctors. Developed using the MERN stack (MongoDB, Express.js, React, Node.js), this platform facilitates seamless interactions. Experience a modern solution for scheduling medical appointments, ensuring efficient healthcare services.",
     demolink: "https://evaidya-kb.onrender.com/",
-    githublink: "https://github.com/khushi-shrama/Production-Doctor-Appointment-system"
+    githublink: "https://github.com/khushi-sharma01/Production-Doctor-Appointment-system"
   }
   ,
   {
@@ -25,7 +25,7 @@ const items = [
     "title": "Flex-Fit",
     "img": "flexfit.png",
     "desc": "Flex-Fit is a Kotlin-based mobile application that revolutionizes your fitness routine. Calculate your BMI, track exercise history, and engage in guided workouts. The app features a dynamic timer for seamless transitions between exercises and rest intervals. Elevate your fitness journey with Flex-Fit – your personalized companion for a healthier lifestyle.",
-    githublink:"https://github.com/khushi-shrama/Flex-Fit/tree/master/app",
+    githublink:"https://github.com/khushi-sharma01/Flex-Fit/tree/master/app",
     
   }
 ,  
