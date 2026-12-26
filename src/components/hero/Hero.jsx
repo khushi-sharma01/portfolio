@@ -50,7 +50,7 @@ const Hero = () => {
           animate="animate">
   <motion.h2 variants={textVariants}>Khushi Sharma</motion.h2>
 <motion.h1 variants={textVariants}>FULL-Stack  DEVELOPER</motion.h1>
-<motion.div className="buttons" variants={textVariants}><button onClick={() => window.open("https://drive.google.com/file/d/1muPz3wW7T-Eu_2pwI2VrFnpuAv0f3kMN/view?usp=sharing", "_blank")}>Download Resume</button>
+<motion.div className="buttons" variants={textVariants}><button onClick={() => window.open("/resume.pdf", "_blank")}>Download Resume</button>
 
 
     {/* <button onClick={Contact()}>Contact me</button> */}
