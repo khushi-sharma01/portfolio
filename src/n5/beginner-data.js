@@ -71,3 +71,39 @@ export function kanaReading(text){
  if(r){if(double){out+=r.startsWith('ch')?'t':r[0];double=false}out+=r==='wo'?'o':r}else if(/[\s・、。！？「」!?.,]/u.test(c)){out+=c}else return '';
  }return double?'':out;
 }
+
+// The reference chart reuses the existing lessons, so guided and self-paced
+// practice share exactly the same kana and spelling examples.
+const extraExamples={
+ 'が':'がっこう · school','ぎ':'ぎんこう · bank','ぐ':'ぐあい · condition','げ':'げんき · well','ご':'ごはん · meal','ざ':'ざっし · magazine','じ':'じかん · time','ず':'ずぼん · trousers','ぜ':'ぜんぶ · all','ぞ':'ぞう · elephant','だ':'だいがく · university','ぢ':'はなぢ · nosebleed','づ':'つづく · continue','で':'でんわ · telephone','ど':'どこ · where','ば':'ばしょ · place','び':'びん · bottle','ぶ':'ぶた · pig','べ':'べんきょう · study','ぼ':'ぼうし · hat','ぴ':'ぴかぴか · sparkling','ぷ':'ぷかぷか · floating','ぺ':'ぺこぺこ · very hungry','ぽ':'ぽかぽか · pleasantly warm',
+ 'ガ':'ガラス · glass','ギ':'ギター · guitar','グ':'グラス · drinking glass','ゲ':'ゲーム · game','ゴ':'ゴルフ · golf','ザ':'ピザ · pizza','ジ':'ジーンズ · jeans','ズ':'ズボン · trousers','ゼ':'ゼロ · zero','ゾ':'ゾーン · zone','ダ':'ダンス · dance','デ':'データ · data','ド':'ドア · door','バ':'バス · bus','ビ':'ビール · beer','ブ':'ブラシ · brush','ベ':'ベッド · bed','ボ':'ボール · ball','パ':'パン · bread','ピ':'ピアノ · piano','プ':'プール · pool','ペ':'ペン · pen','ポ':'ポスト · mailbox',
+ 'きゃ':'きゃく · guest','きゅ':'きゅう · nine','きょ':'きょう · today','ぎゃ':'ぎゃく · reverse','ぎゅ':'ぎゅうにゅう · milk','ぎょ':'ぎょうざ · dumplings','しゃ':'しゃしん · photo','しゅ':'しゅくだい · homework','しょ':'しょうがっこう · elementary school','じゃ':'じゃま · obstruction','じゅ':'じゅう · ten','じょ':'じょうず · skilled','ちゃ':'おちゃ · tea','ちゅ':'ちゅうい · attention','ちょ':'ちょっと · a little','にゃ':'にゃー · meow','にゅ':'にゅうがく · school entry','ひゃ':'ひゃく · hundred','ひゅ':'ひゅうひゅう · whistling wind','ひょ':'ひょう · hail','びゃ':'さんびゃく · three hundred','びょ':'びょういん · hospital','ぴゃ':'ろっぴゃく · six hundred','ぴょ':'ぴょんぴょん · hopping','みゃ':'みゃく · pulse','みょ':'みょうじ · surname','りゃ':'りゃく · abbreviation','りゅ':'りゅう · dragon','りょ':'りょうり · cooking',
+ 'キャ':'キャベツ · cabbage','キュ':'キューブ · cube','ギャ':'ギャラリー · gallery','ギョ':'ギョーザ · dumplings','シャ':'シャツ · shirt','シュ':'シューズ · shoes','ショ':'ショー · show','ジャ':'ジャム · jam','ジュ':'ジュース · juice','ジョ':'ジョギング · jogging','チャ':'チャイ · tea','チュ':'チューリップ · tulip','チョ':'チョコ · chocolate','ニャ':'ニャー · meow','ニュ':'ニュース · news','ヒュ':'ヒューマン · human','ビュ':'ビュー · view','ピュ':'ピュア · pure','ミュ':'ミュージック · music','リュ':'リュック · backpack'
+};
+export function kanaChart(script){
+ if(!['hiragana','katakana'].includes(script))return null;
+ const all=lessons.filter(l=>l.id.startsWith(script+'-')).map(l=>({...l,cards:l.cards.map(c=>extraExamples[c.jp]?{...c,note:extraExamples[c.jp]}:c)}));
+ return {script,base:all.filter(l=>/^\d+$/.test(l.id.slice(script.length+1))),voiced:all.filter(l=>l.id.includes('-voiced-')),combined:all.filter(l=>l.id.includes('-combo-')),rhythm:all.filter(l=>l.id.endsWith('-rhythm'))};
+}
+export function kanaCards(script){
+ const c=kanaChart(script);return c?[...c.base,...c.voiced,...c.combined,...c.rhythm].flatMap(l=>l.cards.map(card=>({...card,lessonId:l.id}))):[];
+}
+export function kanaLearned(save,script,card){
+ const flag=save?.kanaLearned?.[script+':'+card.jp];
+ return typeof flag==='boolean'?flag:!!save?.beginner?.[card.lessonId]?.passed;
+}
+export function markKana(save,script,jp,learned){
+ if(typeof learned!=='boolean'||!kanaCards(script).some(c=>c.jp===jp))return save;
+ return {...save,kanaLearned:{...save.kanaLearned,[script+':'+jp]:learned}};
+}
+export function fullKanaLesson(script){
+ const chart=kanaChart(script);if(!chart)return null;
+ return {id:'chart-'+script,group:script==='hiragana'?'Hiragana':'Katakana',title:'Full basic alphabet practice',story:'Practise all 46 basic characters in both directions. No timer.',tip:'Read each sound and match it to the correct character.',cards:chart.base.flatMap(l=>l.cards),type:'kana',chartScript:script};
+}
+export function recordKanaPractice(save,script,correctCards,total,date){
+ const lesson=fullKanaLesson(script);
+ if(!lesson||total!==lesson.cards.length*2||!Array.isArray(correctCards))return save;
+ const valid=new Set(lesson.cards.map(c=>c.jp));let n=save;
+ for(const jp of new Set(correctCards))if(valid.has(jp))n=markKana(n,script,jp,true);
+ return {...n,days:{...n.days,[date]:(n.days?.[date]||0)+total}};
+}

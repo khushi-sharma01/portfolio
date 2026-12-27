@@ -3,7 +3,8 @@
 An independent Japanese-learning RPG and N5 preparation platform, built in React and Vite, with original stories, CSS/Canvas art and a browser-local learning engine.
 
 ## Start from zero — the Lantern Trail
-- 48 beginner lessons: 46 basic hiragana and 46 basic katakana, voiced sounds, combined sounds, long vowels and first conversations. Original guided cards, optional device pronunciation, recognition challenges, missed-card review and earned lantern seals.
+- Direct Hiragana and Katakana reference charts: all 46 basic characters per script, extended sounds, per-character speech and learned markers, persistent romaji visibility, row practice or all-alphabet practice. The charts are the default; guided lessons are optional.
+- 48 optional beginner lessons: 46 basic hiragana and 46 basic katakana, voiced sounds, combined sounds, long vowels and first conversations. Original guided cards, optional device pronunciation, recognition challenges, missed-card review and earned lantern seals.
 - Beginner progress is kept in the existing guest/account snapshot and syncs with signed-in progress. Reading help supports hover, focus and tap where readings are available, including study cards and post-answer feedback, but not active graded assessments.
 - The N5 campaign and original JLPT Academy remain available without a prerequisite.
 
@@ -15,7 +16,7 @@ An independent Japanese-learning RPG and N5 preparation platform, built in React
 - Original Red Maple Village game, handwriting/voice shadowing dojo and 152-card academy remain accessible; legacy browser saves are preserved separately. Export/import N5 save files to move between browsers/devices.
 
 ## Notes
-The curriculum is an independently authored beginner study target, with some related early-intermediate material, not an official or exhaustive JLPT syllabus. All practice material is original and has not been reviewed by a JLPT instructor. Audio depends on Japanese system/browser speech synthesis; a transcript fallback is available. Handwriting and speaking practice are self-checked. This is not affiliated with JLPT administrators or any anime franchise. No paid backend, external AI API or login is required. Progress is local to the current browser; no automatic cross-device synchronization.
+The curriculum is an independently authored beginner study target, with some related early-intermediate material, not an official or exhaustive JLPT syllabus. All practice material is original and has not been reviewed by a JLPT instructor. Audio depends on Japanese system/browser speech synthesis; a transcript fallback is available. Handwriting and speaking practice are self-checked. This is not affiliated with JLPT administrators or any anime franchise. No paid backend, external AI API or login is required. Guest progress is local to the current browser; optional Google sign-in enables cloud synchronization.
 
 ## Run and test
 ```sh

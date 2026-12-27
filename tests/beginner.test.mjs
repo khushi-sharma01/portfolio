@@ -21,3 +21,32 @@ test('only complete accuracy earns a seal; replay cannot farm seal XP; cloud sav
 test('kana reading supports combined sounds, doubled consonants, long vowels and refuses unknown kanji',()=>{
  for(const [jp,r] of [['あいうえお','aiueo'],['カタカナ','katakana'],['きょう','kyou'],['がっこう','gakkou'],['コーヒー','koohii'],['きって','kitte'],['ちょっと','chotto'],['日本語','']])assert.equal(kanaReading(jp),r,jp);
 });
+
+import {kanaChart,kanaCards,kanaLearned,markKana,fullKanaLesson,recordKanaPractice} from '../src/n5/beginner-data.js';
+test('reference charts expose every basic kana in its original row, all extended groups, and reject invalid scripts',()=>{
+ for(const script of ['hiragana','katakana']){
+  const c=kanaChart(script);assert.equal(c.base.length,10);assert.deepEqual(c.base.map(l=>l.cards.length),[5,5,5,5,5,5,5,3,5,3]);
+  assert.equal(c.base.flatMap(l=>l.cards).length,46);assert.equal(c.voiced.length,5);assert.equal(c.combined.length,5);assert.equal(c.rhythm.length,1);
+  const all=kanaCards(script);assert.equal(new Set(all.map(c=>c.jp)).size,all.length);
+  const full=fullKanaLesson(script),qs=beginnerQuestions(full,()=>.36);
+  assert.equal(qs.length,92);for(const q of qs){assert.equal(q.options.length,4);assert.equal(q.options.filter(v=>v===q.correct).length,1)}
+ }
+ assert.equal(kanaChart('unknown'),null);assert.deepEqual(kanaCards('unknown'),[]);
+});
+test('manual kana marks are independent per script, respect cleared lessons, and survive old and cloud snapshots',()=>{
+ const h=kanaCards('hiragana')[0],k=kanaCards('katakana')[0];
+ assert.equal(kanaLearned(blank,'hiragana',h),false);
+ let s=markKana(blank,'hiragana',h.jp,true);assert.equal(kanaLearned(s,'hiragana',h),true);assert.equal(kanaLearned(s,'katakana',k),false);
+ s=markKana(s,'hiragana',h.jp,false);assert.equal(kanaLearned(s,'hiragana',h),false);
+ const completed={...blank,beginner:{[h.lessonId]:{passed:true}}};assert.equal(kanaLearned(completed,'hiragana',h),true);
+ assert.equal(kanaLearned(markKana(completed,'hiragana',h.jp,false),'hiragana',h),false);
+ assert.deepEqual(normalizeSave(s).kanaLearned,s.kanaLearned);assert.deepEqual(normalizeSave({xp:5}).kanaLearned,{});
+ assert.equal(markKana(s,'hiragana','not a kana',true),s);
+});
+test('full chart practice marks only correct basic sounds and counts practice but does not grant guided seals or XP',()=>{
+ const date='2026-12-27',script='katakana',full=fullKanaLesson(script);
+ const s=recordKanaPractice(blank,script,[full.cards[0].jp,full.cards[1].jp,'bad'],92,date);
+ assert.equal(kanaLearned(s,script,kanaCards(script)[0]),true);assert.equal(kanaLearned(s,script,kanaCards(script)[2]),false);
+ assert.equal(s.days[date],92);assert.equal(s.xp,0);assert.equal(beginnerCount(s),0);
+ assert.equal(recordKanaPractice(s,script,[],5,date),s);
+});
