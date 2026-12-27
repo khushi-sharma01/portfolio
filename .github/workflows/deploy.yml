@@ -18,6 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - name: Publish to existing Pages branch
         uses: peaceiris/actions-gh-pages@v4

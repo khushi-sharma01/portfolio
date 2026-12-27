@@ -1,23 +1,24 @@
-# KUSHINA — The Lost Scrolls
+# KUSHINA — The Bell of Tomorrow
 
-An original Japanese-learning browser adventure. Explore Red Maple Village, meet its residents and recover seven lost scrolls by solving Japanese-language quests. Built with React, Vite and Canvas.
+An independent Japanese-learning RPG and N5 preparation platform, built in React and Vite, with original stories, CSS/Canvas art and a browser-local learning engine.
 
-## Play
-- Animated explorable village with map selection, keyboard and touch controls.
-- Six story encounters and a final guardian trial (21 questions, beginner N5/N4-style).
-- Sentence construction, verb conjugation, grammar detective, listening, reading, shadowing and eight kanji handwriting exercises.
-- A writing diary, missed-question review, rank, XP, daily activity and progress log.
-- Existing Japanese Academy: 152 flashcards, quizzes and kana-based study tools.
+## N5 campaign
+- 10 chapters, 50 sequentially unlocked replayable missions, a recurring mystery cast, evidence inventory, XP and 3 endings. Choices change later companion/clue dialogue and the ending; the core mission sequence stays fixed.
+- 836 original vocabulary entries in 20 topics; 116 kanji with selected readings and stroke counts; 129 original grammar drills; 40 reading passages and 40 listening prompts. Counts are study entries, not necessarily distinct written forms.
+- Searchable bank, adaptive practice, spaced repetition (1, 3, 7, 14, 30, 60 days; missed items return in 10 min), mistake notebook, goal planner, daily challenge, endless randomized trials, diary and mastery dashboard.
+- 10 deterministic N5-style practice forms, each containing 60 original questions across vocabulary (20 minutes), grammar/reading (40 minutes), and listening (30 minutes). Reading and listening include Japanese prompts and answer options. The forms share a bank of original passages and drills; some items recur across papers. Scores are raw percentages, not JLPT scaled scores or official pass predictions. [Official test section timings](https://www.jlpt.jp/e/guideline/testsections.html).
+- Original Red Maple Village game, handwriting/voice shadowing dojo and 152-card academy remain accessible; legacy browser saves are preserved separately. Export/import N5 save files to move between browsers/devices.
 
-All game art is original Canvas/CSS artwork. No paid backend, AI API, account or microphone required. Progress and diary entries are local to the browser; they do not sync across devices. Japanese speech depends on the device's speech synthesis voices. Handwriting and shadowing are self-checked, not automatically graded. This is an initial beginner learning game, not a complete JLPT curriculum, and it is not associated with any anime franchise or JLPT administrators.
+## Notes
+The curriculum is an independently authored beginner study target, with some related early-intermediate material, not an official or exhaustive JLPT syllabus. All practice material is original and has not been reviewed by a JLPT instructor. Audio depends on Japanese system/browser speech synthesis; a transcript fallback is available. Handwriting and speaking practice are self-checked. This is not affiliated with JLPT administrators or any anime franchise. No paid backend, external AI API or login is required. Progress is local to the current browser; no automatic cross-device synchronization.
 
-## Run locally
-
+## Run and test
 ```sh
 npm ci
+npm test
 npm run dev
 npm run build
 ```
 
-## Deploy
-GitHub Actions builds main and publishes to gh-pages. Keep public/CNAME (kushina.in) and the existing GitHub Pages settings. The old portfolio remains in Git history.
+## Deployment
+GitHub Actions runs the learning-engine tests and builds from main, then publishes to gh-pages. Keep public/CNAME (kushina.in) and existing GitHub Pages settings. Portfolio and previous Kushina versions remain in Git history.
