@@ -1,23 +1,23 @@
-# Kushina — Ninja Japanese Academy
+# KUSHINA — The Lost Scrolls
 
-A Japanese-learning platform themed around an original ninja academy visual identity, made with React + Vite. The application is deployed to kushina.in through GitHub Pages.
+An original Japanese-learning browser adventure. Explore Red Maple Village, meet its residents and recover seven lost scrolls by solving Japanese-language quests. Built with React, Vite and Canvas.
 
-## Training tools
-- Interactive flashcards for 46 basic Hiragana, 46 Katakana, N5 vocabulary, kanji and beginner grammar.
-- Tap to reveal answers, hear speech synthesis, mark as mastered, queue for review, shuffle and restart.
-- 10-question beginner Japanese practice quiz with explanations.
-- XP, daily progress, streaks and mastered-card state persisted locally in your browser.
-- Responsive ninja dashboard, training grounds, daily missions and JLPT-themed progression map.
-- Dark/light appearance and original CSS-based ninja-village art.
+## Play
+- Animated explorable village with map selection, keyboard and touch controls.
+- Six story encounters and a final guardian trial (21 questions, beginner N5/N4-style).
+- Sentence construction, verb conjugation, grammar detective, listening, reading, shadowing and eight kanji handwriting exercises.
+- A writing diary, missed-question review, rank, XP, daily activity and progress log.
+- Existing Japanese Academy: 152 flashcards, quizzes and kana-based study tools.
 
-**Note:** JLPT ranks are illustrative only. The content is a beginner sample set, not a complete JLPT N1–N5 curriculum. Speech synthesis depends on browser and installed Japanese voices. Progress is saved in localStorage, not synchronized across devices. This project is independently designed and is not affiliated with the Naruto franchise or JLPT administrators.
+All game art is original Canvas/CSS artwork. No paid backend, AI API, account or microphone required. Progress and diary entries are local to the browser; they do not sync across devices. Japanese speech depends on the device's speech synthesis voices. Handwriting and shadowing are self-checked, not automatically graded. This is an initial beginner learning game, not a complete JLPT curriculum, and it is not associated with any anime franchise or JLPT administrators.
 
 ## Run locally
+
 ```sh
-npm install
+npm ci
 npm run dev
 npm run build
 ```
 
-## Deployment
-Existing GitHub Pages deployment uses GitHub Actions from `main` to `gh-pages` and the `public/CNAME` points to `kushina.in`. A push to main triggers deployment. Keep CNAME and repository Pages settings intact. The original portfolio remains in prior Git history.
+## Deploy
+GitHub Actions builds main and publishes to gh-pages. Keep public/CNAME (kushina.in) and the existing GitHub Pages settings. The old portfolio remains in Git history.
