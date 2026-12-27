@@ -2,6 +2,11 @@
 
 An independent Japanese-learning RPG and N5 preparation platform, built in React and Vite, with original stories, CSS/Canvas art and a browser-local learning engine.
 
+## Start from zero — the Lantern Trail
+- 48 beginner lessons: 46 basic hiragana and 46 basic katakana, voiced sounds, combined sounds, long vowels and first conversations. Original guided cards, optional device pronunciation, recognition challenges, missed-card review and earned lantern seals.
+- Beginner progress is kept in the existing guest/account snapshot and syncs with signed-in progress. Reading help supports hover, focus and tap where readings are available, including study cards and post-answer feedback, but not active graded assessments.
+- The N5 campaign and original JLPT Academy remain available without a prerequisite.
+
 ## N5 campaign
 - 10 chapters, 50 sequentially unlocked replayable missions, a recurring mystery cast, evidence inventory, XP and 3 endings. Choices change later companion/clue dialogue and the ending; the core mission sequence stays fixed.
 - 836 original vocabulary entries in 20 topics; 116 kanji with selected readings and stroke counts; 129 original grammar drills; 40 reading passages and 40 listening prompts. Counts are study entries, not necessarily distinct written forms.

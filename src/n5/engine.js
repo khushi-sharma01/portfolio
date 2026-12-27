@@ -30,7 +30,7 @@ export function makeQuestion(item,seed,mode='auto'){
  else{q={id:item.id,type:item.type,jp:item.jp,p:mode==='exam'?item.jpPrompt:item.p,choices:mode==='exam'?item.jpChoices:item.choices,correct:mode==='exam'?item.jpCorrect:item.correct,why:item.why}}
  return {...q,options:shuffle(q.choices,seed+'opt')};
 }
-export const blank={xp:0,completed:{},choices:{},cards:{},history:[],days:{},examDate:'',dailyGoal:20,dailyDone:{},survivalBest:0,examRuns:{},journal:[],inventory:[],legacyXP:0};
+export const blank={xp:0,completed:{},choices:{},cards:{},history:[],days:{},examDate:'',dailyGoal:20,dailyDone:{},survivalBest:0,examRuns:{},journal:[],inventory:[],legacyXP:0,beginner:{}};
 export function loadSave(){try{const saved=JSON.parse(localStorage.getItem('kushina-n5-v2')||'null');const legacy=JSON.parse(localStorage.getItem('kushina-adventure-v1')||'{}');return {...blank,legacyXP:legacy.xp||0,...saved}}catch{return {...blank}}}
 export function gradeCard(save,id,correct,now=Date.now()){
  if(!BY_ID[id])return save;
