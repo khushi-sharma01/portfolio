@@ -19,4 +19,4 @@ Keep the Supabase organization/project on the **Free plan**; do not enable paid 
 - No charge or billing upgrade was authorized. Before changing an organization/project plan, stop and confirm.
 
 ## Current deployment
-The Free project `kushina-academy` in Mumbai has been provisioned; the migration and 50 private ranked questions are installed. The public leaderboard is connected. Google sign-in remains off until the Google Cloud OAuth client and Supabase provider/redirect configuration are completed.
+The Free project `kushina-academy` in Mumbai has been provisioned; the migration and 50 private ranked questions are installed. The public leaderboard is connected. Google sign-in is enabled. The provider authorization endpoint redirects to Google; a real account sign-in and callback test are still needed.
