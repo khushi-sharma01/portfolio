@@ -1,0 +1,9 @@
+import {blank} from '../n5/engine.js';
+export const GUEST_KEY='kushina-n5-v2';
+export const accountKey=id=>'kushina-n5-account-v1:'+id;
+export const freshSave=()=>JSON.parse(JSON.stringify(blank));
+export function normalizeSave(value){if(!value||typeof value!=='object'||Array.isArray(value))return freshSave();const s=freshSave();for(const k of Object.keys(s)){const v=value[k];if(typeof s[k]==='number'){if(Number.isFinite(v)&&v>=0)s[k]=v}else if(typeof s[k]==='string'){if(typeof v==='string')s[k]=v}else if(Array.isArray(s[k])){if(Array.isArray(v))s[k]=v}else if(v&&typeof v==='object'&&!Array.isArray(v))s[k]=v}return s}
+export function readCache(storage,id){try{const c=JSON.parse(storage.getItem(accountKey(id))||'null');if(c&&Number.isInteger(c.revision)&&c.revision>=0&&c.snapshot)return {...c,snapshot:normalizeSave(c.snapshot)}}catch{}return null}
+export function writeCache(storage,id,state){try{storage.setItem(accountKey(id),JSON.stringify(state));return true}catch{return false}}
+export function resolveLoad(cache,remote){const revision=Number(remote?.revision||0),snapshot=normalizeSave(remote?.snapshot);if(cache?.dirty){if(cache.revision===revision)return {snapshot:cache.snapshot,revision,dirty:true,conflict:null};return {snapshot:cache.snapshot,revision:cache.revision,dirty:true,conflict:{snapshot,revision}}}return {snapshot,revision,dirty:false,conflict:null}}
+export function validPublicConfig(config){if(!config||typeof config.url!=='string'||typeof config.publishableKey!=='string')return false;try{const u=new URL(config.url);if(u.protocol!=='https:'||!u.hostname.endsWith('.supabase.co')||u.pathname!=='/'||u.username||u.password||u.search||u.hash)return false;const k=config.publishableKey; if(k.startsWith('sb_publishable_'))return true;if(k.startsWith('eyJ')){const payload=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return payload.role==='anon'}return false}catch{return false}}

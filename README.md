@@ -22,3 +22,6 @@ npm run build
 
 ## Deployment
 GitHub Actions runs the learning-engine tests and builds from main, then publishes to gh-pages. Keep public/CNAME (kushina.in) and existing GitHub Pages settings. Portfolio and previous Kushina versions remain in Git history.
+
+## Optional cloud accounts (Supabase Free)
+Google sign-in, opt-in daily competitive rankings, browser-specific account caches and optimistic cloud snapshot sync are implemented. The app defaults to guest-only until a real free Supabase project is activated. See [cloud setup](supabase/README.md), [database migration](supabase/migrations/20261227_kushina_cloud.sql), and [cloud sync tests](tests/cloud-sync.test.mjs). Do not commit Google OAuth client secrets, administrative API keys or private ranked question answers.

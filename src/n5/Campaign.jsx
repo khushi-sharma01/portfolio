@@ -1,6 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,BookMarked,Brain,CalendarDays,Check,CheckCircle2,ChevronDown,ChevronLeft,ChevronRight,Clock,Compass,Feather,Flame,GraduationCap,Headphones,Heart,Layers,Lock,Map,Menu,NotebookPen,RefreshCw,ScrollText,Search,Shield,Sparkles,Swords,Target,Trophy,Volume2,X} from 'lucide-react';
 import Adventure from '../Adventure';
+import useCloud from '../cloud/useCloud.js';
+import {Account,AccountBadge,Leaderboard} from '../cloud/CloudViews.jsx';
 import {CHAPTERS,EPISODES,ENDINGS,branchFor} from './story.js';
 import {VOCAB,TOPICS} from './vocab.js';
 import {KANJI,GRAMMAR,GRAMMAR_TOPICS} from './grammar.js';
@@ -8,7 +10,7 @@ import {READING,LISTENING} from './comprehension.js';
 import {BANK,BY_ID,SUBJECTS,DAY,today,loadSave,gradeCard,dueCards,mastered,studied,mistakes,adaptive,makeQuestion,campaignQuestions,dailyQuestions,mockPaper,endMission,endingIndex,streak,sample,shuffle} from './engine.js';
 import './campaign.css';
 
-const nav=[['world','Campaign',Map],['study','Study hall',BookOpen],['review','Review',RefreshCw],['exam','Mock exams',GraduationCap],['log','Progress',ScrollText]];
+const nav=[['world','Campaign',Map],['study','Study hall',BookOpen],['review','Review',RefreshCw],['exam','Mock exams',GraduationCap],['log','Progress',ScrollText],['leaderboard','Rankings',Trophy]];
 const symbols=['学','商','駅','家','文','雨','仕','面','水','試'];
 const pct=(n,d)=>d?Math.round(n/d*100):0;
 const plural=(n,s)=>n+' '+s+(n===1?'':'s');
@@ -59,7 +61,7 @@ function Log({save,setSave,onReview,onClassic,onExport,onImport}){
  <section className="n5-panel n5-log-panel"><h2>Evidence satchel</h2><p>{completed}/50 recovered items. Choices affect the final story ending.</p><div className="n5-inventory">{save.inventory.length?save.inventory.map(item=><span key={item.id}><ScrollText size={15}/>{item.name}</span>):<p>No evidence recovered yet. Start your first mission.</p>}</div><p>Open evidence: {Object.values(save.choices).filter(x=>x==='open').length} · Protected evidence: {Object.values(save.choices).filter(x=>x==='protect').length}</p></section>
  <section className="n5-panel n5-log-panel"><h2>Practice test history</h2>{Object.entries(save.examRuns).length?Object.entries(save.examRuns).map(([id,r])=><div className="n5-log-exam" key={id}><b>Form {id}</b><span>{r.percent}% · {r.date}</span></div>):<p>Complete a mock exam to see your raw score and section breakdown here.</p>}</section>
  <section className="n5-panel n5-log-panel"><h2>Traveller’s diary</h2><p>今日、何をしましたか。 — What did you do today? No automatic correction.</p><textarea aria-label="Japanese diary entry" placeholder="今日は…" value={diary} onChange={e=>setDiary(e.target.value)} maxLength={2000}/><Btn disabled={!diary.trim()} onClick={()=>{setSave(p=>({...p,journal:[{date:today(),text:diary.trim()},...p.journal].slice(0,100)}));setDiary('')}}>Save reflection <Check size={16}/></Btn>{save.journal.slice(0,5).map((j,i)=><div className="n5-journal-entry" key={i}><small>{j.date}</small><p>{j.text}</p></div>)}</section>
- <section className="n5-panel n5-log-panel"><h2>Your data</h2><p>Your progress stays in this browser. Export your save to move it to another device, or import it later. Legacy village progress is preserved separately.</p><div className="n5-inline"><Btn kind="secondary" onClick={onExport}>Export save</Btn><label className="n5-btn secondary n5-import">Import save<input type="file" accept=".json,application/json" onChange={onImport}/></label></div><Btn kind="secondary" onClick={onClassic}>Open classic village <Map size={17}/></Btn></section></div></>
+ <section className="n5-panel n5-log-panel"><h2>Your data</h2><p>Export your current guest or account save as a backup, or import it later. Legacy village progress is preserved separately.</p><div className="n5-inline"><Btn kind="secondary" onClick={onExport}>Export save</Btn><label className="n5-btn secondary n5-import">Import save<input type="file" accept=".json,application/json" onChange={onImport}/></label></div><Btn kind="secondary" onClick={onClassic}>Open classic village <Map size={17}/></Btn></section></div></>
 }
 function QuestionView({q,index,total,answer,onAnswer,onNext,onNotice,exam=false,listening=false,label,remaining,allowSkip=false,feedback=true,buttonText='Continue'}){
  const [reveal,setReveal]=useState(false);useEffect(()=>setReveal(false),[q]);
@@ -100,8 +102,9 @@ function Result({result,save,onWorld,onStudy,onReview,onExam,onRetry,onNotice}){
  {exam&&<section className="n5-panel n5-exam-review"><h2>Answer review</h2>{result.examAnswers.map(({q,answer},i)=><details key={i}><summary><span className={answer===q.correct?'n5-green':'n5-red'}>{answer===q.correct?<CheckCircle2 size={18}/>:<X size={18}/>}</span>{i+1}. {q.p}</summary><p lang="ja">{q.jp}</p><p>Your answer: {answer??'Unanswered'} · Correct: {q.correct}</p><p>{q.why}</p><Btn kind="secondary" onClick={()=>speak(q.jp,onNotice)}><Volume2 size={16}/> Hear Japanese</Btn></details>)}</section>}</>
 }
 export default function Campaign(){
- const [save,setSave]=useState(loadSave),[screen,setScreen]=useState('world'),[session,setSession]=useState(null),[result,setResult]=useState(null),[mobile,setMobile]=useState(false),[notice,setNotice]=useState('');
- useEffect(()=>{try{localStorage.setItem('kushina-n5-v2',JSON.stringify(save))}catch{setNotice('Your browser could not save progress. Export your save from Progress.')}},[save]);
+ const cloud=useCloud(),{save,setSave}=cloud;
+ const [screen,setScreen]=useState('world'),[session,setSession]=useState(null),[result,setResult]=useState(null),[mobile,setMobile]=useState(false),[notice,setNotice]=useState('');
+ useEffect(()=>{if(cloud.user&&cloud.status==='loading'){setScreen('account');setSession(null);setResult(null)}},[cloud.user?.id,cloud.status]);
  function go(page){setScreen(page);setMobile(false);setNotice('');setSession(null);setResult(null);window.speechSynthesis?.cancel();window.scrollTo({top:0,behavior:'instant'})}
  function start(obj){setSession(obj);setScreen(obj.kind==='exam'?'examplay':'play');setResult(null);setMobile(false);setNotice('');window.scrollTo({top:0,behavior:'instant'})}
  function mission(m){if(m.index>0&&!save.completed['m'+(m.index-1)]?.passed){setNotice('Complete the previous mission to unlock this encounter.');return}start({kind:'mission',title:m.title,mission:m,questions:campaignQuestions(m,(save.completed[m.id]?.attempts||0)+1)})}
@@ -116,8 +119,10 @@ export default function Campaign(){
  function exportSave(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,save},null,2)],{type:'application/json'}));a.download='kushina-n5-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
  async function importSave(e){const f=e.target.files?.[0];if(!f)return;try{const v=JSON.parse(await f.text());if(v.version!==2||!v.save||!v.save.cards||typeof v.save.xp!=='number'||!v.save.completed||!Array.isArray(v.save.inventory)||!Array.isArray(v.save.history)||!Array.isArray(v.save.journal)||!v.save.days||!v.save.choices||!v.save.dailyDone||!v.save.examRuns)throw Error();if(window.confirm('Replace the current N5 save with this file?')){setSave({...loadSave(),...v.save});setNotice('Progress imported.')}}catch{setNotice('This is not a valid Kushina N5 save file.')}e.target.value=''}
  if(screen==='classic')return <><Adventure/><button className="return-to-adventure n5-return" onClick={()=>go('world')}><Map size={18}/> Return to N5 campaign</button></>;
- return <div className="adventure n5-app"><header className="g-header"><button className="n5-brand" onClick={()=>route('world')}><Mark/><span><strong>KUSHINA</strong><small>THE BELL OF TOMORROW</small></span></button><nav className={'g-nav '+(mobile?'open':'')}>{nav.map(([id,label,I])=><button key={id} className={screen===id?'active':''} onClick={()=>route(id)}><I size={17}/>{label}</button>)}</nav><div className="g-profile"><span className="profile-stat"><Flame size={18}/><strong>{save.xp+save.legacyXP}</strong><small>XP</small></span><Avatar/><button className="g-mobile" onClick={()=>setMobile(v=>!v)} aria-label={mobile?'Close menu':'Open menu'}>{mobile?<X/>:<Menu/>}</button></div></header>
+ return <div className="adventure n5-app"><header className="g-header"><button className="n5-brand" onClick={()=>route('world')}><Mark/><span><strong>KUSHINA</strong><small>THE BELL OF TOMORROW</small></span></button><nav className={'g-nav '+(mobile?'open':'')}>{nav.map(([id,label,I])=><button key={id} className={screen===id?'active':''} onClick={()=>route(id)}><I size={17}/>{label}</button>)}</nav><div className="g-profile"><span className="profile-stat"><Flame size={18}/><strong>{save.xp+save.legacyXP}</strong><small>XP</small></span><AccountBadge cloud={cloud} onClick={()=>route('account')}/><button className="g-mobile" onClick={()=>setMobile(v=>!v)} aria-label={mobile?'Close menu':'Open menu'}>{mobile?<X/>:<Menu/>}</button></div></header>
  <main className="n5-main">{notice&&<div className="g-notice" role="status"><span>{notice}</span><button aria-label="Dismiss message" onClick={()=>setNotice('')}><X size={18}/></button></div>}
+ {screen==='account'&&<Account cloud={cloud} onBack={()=>go('world')} onLeaderboard={()=>go('leaderboard')}/>}
+ {screen==='leaderboard'&&<Leaderboard cloud={cloud} onAccount={()=>go('account')}/>}
  {screen==='world'&&<World save={save} onMission={mission} onDaily={daily} onSurvival={survival} onStudy={()=>go('study')} onReview={()=>go('review')} onExam={()=>go('exam')} onClassic={()=>go('classic')} onRestart={restart}/>}
  {screen==='study'&&<Study save={save} onTrain={train} onNotice={setNotice} onClassic={()=>go('classic')}/>}
  {screen==='review'&&<Review save={save} onTrain={train} onDaily={daily} onSurvival={survival}/>}
@@ -126,5 +131,5 @@ export default function Campaign(){
  {screen==='play'&&session&&<Session key={session.kind+session.title} session={session} save={save} setSave={setSave} finish={finish} quit={quit} onNotice={setNotice}/>}
  {screen==='examplay'&&session&&<ExamSession form={session.form} finish={finish} quit={quit} onNotice={setNotice}/>}
  {screen==='result'&&result&&<Result save={save} result={result} onWorld={()=>go('world')} onStudy={()=>go('study')} onReview={()=>go('review')} onExam={()=>go('exam')} onRetry={()=>mission(result.mission)} onNotice={setNotice}/>}
- </main><footer className="n5-footer"><Mark/><span>KUSHINA · Independent Japanese-learning RPG</span><span>Free to play · Local progress · Original N5-style content</span></footer></div>
+ </main><footer className="n5-footer"><Mark/><span>KUSHINA · Independent Japanese-learning RPG</span><span>Free to play · {cloud.user?'Account progress':'Guest progress'} · Original N5-style content</span></footer></div>
 }
