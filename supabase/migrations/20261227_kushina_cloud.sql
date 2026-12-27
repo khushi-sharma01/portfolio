@@ -47,7 +47,7 @@ alter table kushina_private.ranked_attempts enable row level security;
 revoke all on all tables in schema kushina_private from public,anon,authenticated;
 
 -- The title/nickname is user selected; email, diary, profile ID and personal mastery are never returned.
-create or replace function public.kushina_set_profile(p_nickname text,p_avatar text,p_opt_in boolean)
+create or replace function kushina_private.kushina_set_profile(p_nickname text,p_avatar text,p_opt_in boolean)
 returns public.kushina_profiles language plpgsql security definer set search_path='' as $$
 declare u uuid := auth.uid(); out_row public.kushina_profiles;
 begin
@@ -60,7 +60,7 @@ begin
 end $$;
 
 -- Optimistic revision check; no cross-account access and no last-writer-wins without consent.
-create or replace function public.kushina_save_progress(p_snapshot jsonb,p_expected_revision bigint)
+create or replace function kushina_private.kushina_save_progress(p_snapshot jsonb,p_expected_revision bigint)
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid := auth.uid(); out_row public.kushina_progress;
 begin
@@ -79,7 +79,7 @@ end $$;
 
 -- One randomized scored challenge per UTC date, with resume permitted before expiry.
 -- This returns prompts/options only, not correct answers. Unique constraint serializes simultaneous starts.
-create or replace function public.kushina_start_ranked()
+create or replace function kushina_private.kushina_start_ranked()
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); a kushina_private.ranked_attempts; q jsonb; d date:=(now() at time zone 'UTC')::date; ids integer[];
 begin
@@ -97,7 +97,7 @@ begin
 end $$;
 
 -- The client sends only ten answer indices. The authoritative score is computed inside PostgreSQL.
-create or replace function public.kushina_submit_ranked(p_attempt uuid,p_answers integer[])
+create or replace function kushina_private.kushina_submit_ranked(p_attempt uuid,p_answers integer[])
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare u uuid:=auth.uid(); a kushina_private.ranked_attempts; points integer;
 begin
@@ -113,7 +113,7 @@ begin
  return jsonb_build_object('score',points,'status','completed');
 end $$;
 
-create or replace function public.kushina_leaderboard(p_period text default 'weekly')
+create or replace function kushina_private.kushina_leaderboard(p_period text default 'weekly')
 returns table(rank bigint,nickname text,avatar text,points bigint,attempts bigint,is_me boolean)
 language plpgsql stable security definer set search_path='' as $$
 declare start_day date;
@@ -129,6 +129,34 @@ begin
  ), ranked as (select row_number() over(order by t.points desc,t.attempts asc,t.user_id) as ranking,t.* from totals t)
  select r.ranking,r.nickname,r.avatar,r.points,r.attempts,coalesce(r.user_id=auth.uid(),false) from ranked r order by r.ranking limit 50;
 end $$;
+-- The exposed API wrappers run with caller privileges. Only the guarded implementation
+-- functions are security definers, and their schema is not exposed through PostgREST.
+grant usage on schema kushina_private to anon,authenticated;
+revoke all on all functions in schema kushina_private from public,anon,authenticated;
+grant execute on function kushina_private.kushina_set_profile(text,text,boolean),kushina_private.kushina_save_progress(jsonb,bigint),kushina_private.kushina_start_ranked(),kushina_private.kushina_submit_ranked(uuid,integer[]) to authenticated;
+grant execute on function kushina_private.kushina_leaderboard(text) to anon,authenticated;
+create function public.kushina_set_profile(p_nickname text,p_avatar text,p_opt_in boolean)
+returns public.kushina_profiles language sql security invoker set search_path='' as $$
+ select kushina_private.kushina_set_profile(p_nickname,p_avatar,p_opt_in);
+$$;
+create function public.kushina_save_progress(p_snapshot jsonb,p_expected_revision bigint)
+returns jsonb language sql security invoker set search_path='' as $$
+ select kushina_private.kushina_save_progress(p_snapshot,p_expected_revision);
+$$;
+create function public.kushina_start_ranked()
+returns jsonb language sql security invoker set search_path='' as $$
+ select kushina_private.kushina_start_ranked();
+$$;
+create function public.kushina_submit_ranked(p_attempt uuid,p_answers integer[])
+returns jsonb language sql security invoker set search_path='' as $$
+ select kushina_private.kushina_submit_ranked(p_attempt,p_answers);
+$$;
+create function public.kushina_leaderboard(p_period text default 'weekly')
+returns table(rank bigint,nickname text,avatar text,points bigint,attempts bigint,is_me boolean)
+language sql stable security invoker set search_path='' as $$
+ select * from kushina_private.kushina_leaderboard(p_period);
+$$;
+
 -- Access restrictions are explicit because newly created PostgreSQL functions default to PUBLIC execute.
 revoke all on function public.kushina_set_profile(text,text,boolean),public.kushina_save_progress(jsonb,bigint),public.kushina_start_ranked(),public.kushina_submit_ranked(uuid,integer[]),public.kushina_leaderboard(text) from public,anon,authenticated;
 grant execute on function public.kushina_set_profile(text,text,boolean),public.kushina_save_progress(jsonb,bigint),public.kushina_start_ranked(),public.kushina_submit_ranked(uuid,integer[]) to authenticated;
